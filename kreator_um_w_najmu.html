@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kreator Umów Najmu — Profesjonalny generator dokumentów najmu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans + Inter + Source Serif 4 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            doc: ['Source Serif 4', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pasek przewijania dla etapów kreatora */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Arkusz A4 na ekranie */
+    .paper-a4 {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Dedykowane style wydruku i zapisu PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm 15mm 20mm 15mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #workspace-grid {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #preview-pane {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: transparent !important;
+        padding: 0 !important;
+        border: none !important;
+      }
+
+      .paper-a4 {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .print-footer-initials {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex !important;
+        justify-content: space-between;
+        font-size: 8.5pt;
+        color: #475569;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans antialiased selection:bg-emerald-700 selection:text-white">
+
+  <!-- GÓRNY PANEL NARZĘDZIOWY (BEZ ZEWNĘTRZNEGO LOGO) -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 ring-4 ring-emerald-50"></span>
+        <div>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900">Kreator Umów Najmu</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+            Edycja 2026 • Zgodna z KC i Ustawą o ochronie praw lokatorów
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="fillSampleData()"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/75 px-3.5 py-2 rounded-lg transition">
+          <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="hidden md:inline">Wypełnij przykładowymi danymi</span>
+          <span class="md:hidden">Przykład</span>
+        </button>
+
+        <button type="button" onclick="openResetModal()"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-red-700 bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 px-3 py-2 rounded-lg transition">
+          <span>Wyczyść</span>
+        </button>
+
+        <button type="button" onclick="window.print()"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 px-4 py-2 rounded-lg shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Pobierz PDF / Drukuj</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pasek przełączania widoku na urządzeniach mobilnych -->
+    <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-4 py-2 flex items-center gap-2">
+      <button type="button" id="mob-tab-form" onclick="switchMobilePane('form')"
+        class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition">
+        1. Formularz umowy
+      </button>
+      <button type="button" id="mob-tab-preview" onclick="switchMobilePane('preview')"
+        class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-700 border border-slate-200 transition">
+        2. Podgląd arkusza A4
+      </button>
+    </div>
+  </header>
+
+  <!-- GŁÓWNY OBSZAR ROBOCZY: SPLIT-SCREEN (FORMULARZ PO LEWEJ | PODGLĄD A4 PO PRAWEJ) -->
+  <div id="workspace-grid" class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-4rem)]">
+
+    <!-- LEWA KOLUMNA: INTERAKTYWNY KREATOR WIELOETAPOWY -->
+    <section id="form-pane" class="no-print lg:col-span-5 xl:col-span-5 bg-white border-r border-slate-200 flex flex-col justify-between">
+      <div class="p-5 sm:p-7">
+        <!-- Wprowadzenie i postęp -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span id="step-counter-text" class="font-semibold text-emerald-800 uppercase tracking-wider">Krok 1 z 7</span>
+            <span class="flex items-center gap-1.5 text-slate-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Zapis lokalny w przeglądarce
+            </span>
+          </div>
+
+          <!-- Pasek postępu -->
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 14.28%"></div>
+          </div>
+
+          <!-- Pigułki nawigacyjne kroków -->
+          <div id="step-nav-pills" class="mt-4 flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
+            <!-- Renderowane z JS -->
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 1: RODZAJ UMOWY ==================== -->
+        <div id="wizard-step-1" class="wizard-step space-y-4">
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Wybierz tryb umowy najmu</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Dobierz właściwy wariant prawny. Kreator automatycznie dostosuje paragrafy, limity kaucji oraz wymagane załączniki.
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-1">
+            <!-- Wariant 1: Najem zwykły -->
+            <button type="button" data-contract="ordinary" onclick="selectContractType('ordinary')"
+              class="contract-option w-full text-left p-4 rounded-xl border-2 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base text-slate-900">Najem lokalu mieszkalnego</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Standard</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Klasyczna umowa najmu mieszkania lub domu na czas oznaczony albo nieoznaczony. Kaucja zabezpieczająca do <strong>12-krotności</strong> miesięcznego czynszu.
+                  </p>
+                </div>
+                <span class="option-indicator w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"></span>
+              </div>
+            </button>
+
+            <!-- Wariant 2: Najem okazjonalny -->
+            <button type="button" data-contract="occasional" onclick="selectContractType('occasional')"
+              class="contract-option w-full text-left p-4 rounded-xl border-2 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base text-slate-900">Najem okazjonalny</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">Ochrona właściciela</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Dla właścicieli będących osobami fizycznymi nieprowadzącymi działalności wynajmu. Wymaga oświadczenia najemcy w formie aktu notarialnego, wskazania lokalu zastępczego oraz zgłoszenia do urzędu skarbowego w 14 dni. Kaucja do <strong>6-krotności</strong> czynszu.
+                  </p>
+                </div>
+                <span class="option-indicator w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"></span>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-amber-200/70 text-[11.5px] text-amber-900 bg-amber-50/90 px-3 py-2 rounded-lg">
+                Generator automatycznie dołączy do dokumentu <strong>Załącznik nr 1</strong> (wskazanie lokalu zastępczego) oraz <strong>Załącznik nr 2</strong> (zgodę właściciela lokalu zastępczego).
+              </div>
+            </button>
+
+            <!-- Wariant 3: Najem pokoju -->
+            <button type="button" data-contract="room" onclick="selectContractType('room')"
+              class="contract-option w-full text-left p-4 rounded-xl border-2 transition-all">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base text-slate-900">Najem pokoju</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Współdzielenie</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Oddanie najemcy konkretnego pokoju do wyłącznego korzystania wraz z prawem do współużytkowania kuchni, łazienki i przedpokoju. Kaucja do <strong>12-krotności</strong> czynszu.
+                  </p>
+                </div>
+                <span class="option-indicator w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"></span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 2: STRONY UMOWY ==================== -->
+        <div id="wizard-step-2" class="wizard-step hidden space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Strony umowy</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Wprowadź dane właścicieli (Wynajmujących) oraz lokatorów (Najemców). Pola opcjonalne pozostawione puste zamienią się w miejsce na wpis ręczny.
+            </p>
+          </div>
+
+          <!-- Lista Wynajmujących -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Wynajmujący (Właściciel)</h3>
+              <button type="button" onclick="addParty('landlords')"
+                class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
+                <span>+ Dodaj współwłaściciela</span>
+              </button>
+            </div>
+            <div id="landlords-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Lista Najemców -->
+          <div class="space-y-3 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Najemca (Lokator)</h3>
+              <button type="button" onclick="addParty('tenants')"
+                class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
+                <span>+ Dodaj kolejnego najemcę</span>
+              </button>
+            </div>
+            <div id="tenants-list" class="space-y-3"></div>
+            <p class="text-[11.5px] text-slate-500">
+              Przy kilku najemcach umowa automatycznie wprowadza ich solidarną odpowiedzialność za czynsz i opłaty.
+            </p>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 3: LOKAL I WYPOSAŻENIE ==================== -->
+        <div id="wizard-step-3" class="wizard-step hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Lokal i wyposażenie</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Określ położenie nieruchomości, metraż oraz spis przekazywanego wyposażenia.
+            </p>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dokładny adres lokalu <span class="text-red-600">*</span></label>
+              <input type="text" id="inp-local-address" oninput="updatePath('local.address', this.value)"
+                placeholder="np. ul. Dębowa 12 m. 8, 43-100 Tychy"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Powierzchnia (m²)</label>
+                <input type="number" step="0.1" min="1" id="inp-local-area" oninput="updatePath('local.area', this.value)"
+                  placeholder="np. 52.4"
+                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Liczba pokoi</label>
+                <input type="number" min="1" max="20" id="inp-local-rooms" oninput="updatePath('local.rooms', this.value)"
+                  placeholder="np. 2"
+                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+              </div>
+            </div>
+
+            <!-- Pole dedykowane dla najmu pokoju -->
+            <div id="room-specific-box" class="hidden p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <label class="block text-xs font-bold text-emerald-950">Opis wynajmowanego pokoju i części wspólnych</label>
+              <input type="text" id="inp-local-roomDesc" oninput="updatePath('local.roomDesc', this.value)"
+                placeholder="np. Pokój nr 1 (15 m², zamykany na klucz) + współdzielenie kuchni, łazienki i korytarza"
+                class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Numer księgi wieczystej (opcjonalnie)</label>
+                <input type="text" id="inp-local-kw" oninput="updatePath('local.kw', this.value.toUpperCase())"
+                  placeholder="np. KA1T/00045123/8"
+                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Sąd prowadzący KW (opcjonalnie)</label>
+                <input type="text" id="inp-local-court" oninput="updatePath('local.court', this.value)"
+                  placeholder="np. Sąd Rejonowy w Tychach, V Wydział KW"
+                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Wyposażenie i umeblowanie lokalu</label>
+              <textarea rows="3" id="inp-local-equipment" oninput="updatePath('local.equipment', this.value)"
+                placeholder="np. zabudowa kuchenna ze zmywarką Bosch, lodówka Samsung, pralka LG, narożnik rozkładany, szafa przesuwna w sypialni..."
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 4: OKRES I WYPOWIEDZENIE ==================== -->
+        <div id="wizard-step-4" class="wizard-step hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Okres trwania i wypowiedzenie</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Ustal czas obowiązywania umowy oraz przesłanki umożliwiające jej wcześniejsze rozwiązanie.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Rodzaj okresu najmu</label>
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" id="btn-dur-fixed" onclick="setDuration('fixed')"
+                class="py-2 px-3 rounded-lg text-xs font-semibold transition">
+                Na czas oznaczony
+              </button>
+              <button type="button" id="btn-dur-indefinite" onclick="setDuration('indefinite')"
+                class="py-2 px-3 rounded-lg text-xs font-semibold transition">
+                Na czas nieoznaczony
+              </button>
+            </div>
+            <p id="occ-dur-alert" class="hidden mt-2 text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Najem okazjonalny zgodnie z art. 19a ustawy może być zawarty wyłącznie na czas oznaczony (maksymalnie do 10 lat).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data rozpoczęcia najmu</label>
+              <input type="date" id="inp-period-start" onchange="updatePath('period.startDate', this.value)"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div id="end-date-field">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data zakończenia najmu</label>
+              <input type="date" id="inp-period-end" onchange="updatePath('period.endDate', this.value)"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Okres wypowiedzenia umowy</label>
+            <select id="inp-period-notice" onchange="updatePath('period.noticePeriod', this.value)"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-emerald-700">
+              <option value="1 miesiąc">1 miesiąc (ze skutkiem na koniec miesiąca kalendarzowego)</option>
+              <option value="2 miesiące">2 miesiące (ze skutkiem na koniec miesiąca kalendarzowego)</option>
+              <option value="3 miesiące">3 miesiące (ze skutkiem na koniec miesiąca kalendarzowego)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Wypowiedzenie przez Wynajmującego</span>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-l1" onchange="updatePath('period.reasons.l1', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Zwłoka w zapłacie czynszu lub opłat za co najmniej 3 pełne okresy płatności (po pisemnym uprzedzeniu i dodatkowym miesięcznym terminie)</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-l2" onchange="updatePath('period.reasons.l2', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Używanie lokalu sprzecznie z umową, niszczenie mienia lub rażące naruszanie porządku domowego</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-l3" onchange="updatePath('period.reasons.l3', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Podnajem lub oddanie lokalu osobie trzeciej bez pisemnej zgody wynajmującego</span>
+            </label>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Wypowiedzenie przez Najemcę</span>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-t1" onchange="updatePath('period.reasons.t1', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Zmiana miejsca pracy lub nauki na miejscowość oddaloną o ponad 50 km</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-t2" onchange="updatePath('period.reasons.t2', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Istotne wady lokalu uniemożliwiające korzystanie, nieusunięte przez wynajmującego</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+              <input type="checkbox" id="chk-t3" onchange="updatePath('period.reasons.t3', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <span>Udokumentowana utrata głównego źródła dochodu lub poważna choroba</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 5: PŁATNOŚCI I KAUCJA ==================== -->
+        <div id="wizard-step-5" class="wizard-step hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Płatności, media i kaucja</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Określ wysokość czynszu, sposób rozliczania mediów oraz kaucję z kontrolą limitu ustawowego.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Czynsz najmu (zł / mies.)</label>
+              <input type="number" min="0" step="10" id="inp-pay-rent" oninput="updatePath('payments.rent', this.value); validateDepositLimit()"
+                placeholder="np. 2800"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kaucja zabezpieczająca (zł)</label>
+              <input type="number" min="0" step="10" id="inp-pay-deposit" oninput="updatePath('payments.deposit', this.value); validateDepositLimit()"
+                placeholder="np. 3000"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+              <p id="deposit-limit-info" class="text-[11px] text-slate-500 mt-1">Limit ustawowy: do 12-krotności czynszu</p>
+            </div>
+          </div>
+
+          <!-- Alert przekroczenia ustawowego limitu kaucji -->
+          <div id="deposit-limit-alert" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800"></div>
+
+          <!-- Czynsz administracyjny -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-800">Czynsz administracyjny (wspólnota / spółdzielnia)</label>
+            <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200">
+              <button type="button" data-admpayer="tenant" onclick="setAdminPayer('tenant')" class="adm-payer-btn py-1.5 rounded-md text-xs font-medium transition">Najemca</button>
+              <button type="button" data-admpayer="landlord" onclick="setAdminPayer('landlord')" class="adm-payer-btn py-1.5 rounded-md text-xs font-medium transition">Wynajmujący</button>
+              <button type="button" data-admpayer="included" onclick="setAdminPayer('included')" class="adm-payer-btn py-1.5 rounded-md text-xs font-medium transition">W czynszu</button>
+            </div>
+            <div id="adm-amount-box">
+              <label class="block text-[11.5px] text-slate-600 mb-1">Aktualna kwota opłat administracyjnych (zł / mies.)</label>
+              <input type="number" min="0" step="1" id="inp-pay-adminFee" oninput="updatePath('payments.adminFee', this.value)"
+                placeholder="np. 620"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+
+          <!-- Tabela mediów -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Rozliczanie mediów</label>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 font-semibold">Medium</th>
+                    <th class="py-2 px-2 text-center font-semibold">Najemca</th>
+                    <th class="py-2 px-2 text-center font-semibold">Wynajmujący</th>
+                    <th class="py-2 px-2 text-center font-semibold">W czynszu</th>
+                  </tr>
+                </thead>
+                <tbody id="utilities-rows" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Termin płatności (dzień)</label>
+              <input type="number" min="1" max="28" id="inp-pay-dueDay" oninput="updatePath('payments.dueDay', this.value)"
+                placeholder="10"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Numer konta bankowego (IBAN)</label>
+              <input type="text" id="inp-pay-iban" oninput="formatIban(this)"
+                placeholder="PL 00 1020 0000 0000 0000 0000 0000"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 6: ZASADY I PROTOKÓŁ ZDAWCZO-ODBIORCZY ==================== -->
+        <div id="wizard-step-6" class="wizard-step hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Zasady najmu i protokół</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Regulamin korzystania z lokalu oraz dane do protokołu zdawczo-odbiorczego.
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="chk-pets" onchange="updatePath('rules.pets', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <div>
+                <span class="block text-xs font-bold text-slate-900">Zwierzęta domowe dozwolone</span>
+                <span class="block text-[11.5px] text-slate-500">Gdy odznaczone: trzymanie zwierząt wymaga pisemnej zgody wynajmującego.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="chk-smoking" onchange="updatePath('rules.smoking', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <div>
+                <span class="block text-xs font-bold text-slate-900">Palenie wyrobów tytoniowych / e-papierosów dozwolone</span>
+                <span class="block text-[11.5px] text-slate-500">Gdy odznaczone: w całym lokalu obowiązuje bezwzględny zakaz palenia.</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="chk-sublease" onchange="updatePath('rules.sublease', this.checked)" class="mt-0.5 rounded text-emerald-700 focus:ring-emerald-700" />
+              <div>
+                <span class="block text-xs font-bold text-slate-900">Podnajem lub użyczenie dozwolone</span>
+                <span class="block text-[11.5px] text-slate-500">Gdy odznaczone: podnajem bez zgody stanowi podstawę do wypowiedzenia umowy.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Maks. liczba mieszkańców</label>
+              <input type="number" min="1" max="20" id="inp-rules-maxOcc" oninput="updatePath('rules.maxOccupants', this.value)"
+                placeholder="np. 2"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Liczba kompletów kluczy</label>
+              <input type="number" min="1" max="15" id="inp-rules-keys" oninput="updatePath('rules.keysCount', this.value)"
+                placeholder="np. 2"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">Stany liczników na dzień przekazania</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 cursor-pointer">
+                <input type="checkbox" id="chk-include-protocol" onchange="updatePath('rules.includeProtocol', this.checked)" class="rounded text-emerald-700 focus:ring-emerald-700" />
+                <span>Dołącz protokół na końcu PDF</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-0.5">Prąd (kWh)</label>
+                <input type="text" id="inp-meter-elec" oninput="updatePath('rules.meters.electricity', this.value)" placeholder="np. 14250"
+                  class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-0.5">Woda zimna (m³)</label>
+                <input type="text" id="inp-meter-cold" oninput="updatePath('rules.meters.coldWater', this.value)" placeholder="np. 84,5"
+                  class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-0.5">Woda ciepła (m³)</label>
+                <input type="text" id="inp-meter-hot" oninput="updatePath('rules.meters.hotWater', this.value)" placeholder="np. 31,2"
+                  class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-0.5">Gaz (m³)</label>
+                <input type="text" id="inp-meter-gas" oninput="updatePath('rules.meters.gas', this.value)" placeholder="np. 612,0"
+                  class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== ETAP 7: JĘZYK I FINALIZACJA ==================== -->
+        <div id="wizard-step-7" class="wizard-step hidden space-y-5">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Język dokumentu i finalizacja</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Uzupełnij miejsce i datę podpisania oraz wybierz ewentualny układ dwujęzyczny.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Miejscowość zawarcia umowy</label>
+              <input type="text" id="inp-sign-city" oninput="updatePath('signing.city', this.value)"
+                placeholder="np. Tychy"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Data zawarcia umowy</label>
+              <input type="date" id="inp-sign-date" onchange="updatePath('signing.date', this.value)"
+                class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Wersja językowa dokumentu</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="lang-options-grid">
+              <button type="button" data-lang="pl" onclick="setLanguage('pl')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski (PL)</button>
+              <button type="button" data-lang="pl-en" onclick="setLanguage('pl-en')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski + Angielski</button>
+              <button type="button" data-lang="pl-uk" onclick="setLanguage('pl-uk')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski + Ukraiński</button>
+              <button type="button" data-lang="pl-de" onclick="setLanguage('pl-de')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski + Niemiecki</button>
+              <button type="button" data-lang="pl-es" onclick="setLanguage('pl-es')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski + Hiszpański</button>
+              <button type="button" data-lang="pl-ru" onclick="setLanguage('pl-ru')" class="lang-option-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition">Polski + Rosyjski</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200/90 space-y-3">
+            <h3 class="text-sm font-bold text-emerald-950">Dokument jest gotowy do pobrania</h3>
+            <p class="text-xs text-emerald-900 leading-relaxed">
+              Podgląd po prawej stronie (lub w zakładce „Podgląd arkusza A4” na telefonie) zawiera kompletną treść umowy wraz z wybranymi załącznikami.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="window.print()"
+                class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xs transition">
+                Pobierz PDF / Drukuj A4
+              </button>
+              <button type="button" onclick="copyPlainDocument()"
+                class="inline-flex items-center gap-2 bg-white hover:bg-emerald-100/60 text-emerald-950 border border-emerald-300 text-xs font-semibold px-3.5 py-2.5 rounded-lg transition">
+                Kopiuj treść tekstową
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dolna belka nawigacyjna lewej kolumny -->
+      <div class="p-4 sm:px-7 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+        <button type="button" id="btn-step-back" onclick="changeStep(-1)"
+          class="hidden px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          ← Poprzedni krok
+        </button>
+        <div class="ml-auto flex items-center gap-2">
+          <button type="button" onclick="switchMobilePane('preview')"
+            class="lg:hidden px-3.5 py-2 rounded-lg border border-emerald-700 text-emerald-800 text-xs font-semibold">
+            Podgląd A4
+          </button>
+          <button type="button" id="btn-step-next" onclick="changeStep(1)"
+            class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shadow-2xs">
+            Dalej →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRAWA KOLUMNA: PODGLĄD DOKUMENTU A4 NA ŻYWO -->
+    <section id="preview-pane" class="hidden lg:block lg:col-span-7 xl:col-span-7 bg-[#EEF2F6] p-4 sm:p-8 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
+      <div class="no-print max-w-[210mm] mx-auto mb-3 flex items-center justify-between text-xs text-slate-500">
+        <span class="font-medium flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          Podgląd dokumentu A4 aktualizowany na żywo
+        </span>
+        <button type="button" onclick="copyPlainDocument()" class="text-slate-700 hover:text-emerald-800 font-semibold underline underline-offset-2">
+          Kopiuj treść
+        </button>
+      </div>
+
+      <!-- Arkusz A4 -->
+      <article id="live-a4-document" class="paper-a4 font-doc mx-auto max-w-[210mm] min-h-[297mm] p-7 sm:p-12 rounded-xs text-[13.5px] leading-[1.6] text-slate-900">
+        <!-- Generowane dynamicznie przy każdej zmianie pola -->
+      </article>
+
+      <!-- Stopka wydruku A4 -->
+      <div class="hidden print-footer-initials">
+        <span>Parafy Wynajmującego: ..............................</span>
+        <span>Parafy Najemcy: ..............................</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- KOMPAKTOWE KOMPENDIUM PRAWNE PONIŻEJ WORKSPACE -->
+  <section class="no-print bg-white border-t border-slate-200 py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="max-w-2xl mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Przewodnik po przepisach</span>
+        <h2 class="font-display text-2xl font-bold text-slate-900 mt-1">Najważniejsze zasady bezpiecznej umowy najmu</h2>
+        <p class="text-sm text-slate-600 mt-1.5">
+          Wzory generowane w aplikacji uwzględniają bezwzględnie obowiązujące przepisy Kodeksu cywilnego oraz ustawy o ochronie praw lokatorów.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <h3 class="font-display font-bold text-base text-slate-900 mb-2">Limity kaucji zabezpieczającej</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            W przypadku zwykłego najmu mieszkania lub pokoju kaucja nie może przekraczać <strong>12-krotności</strong> miesięcznego czynszu. Dla najmu okazjonalnego ustawowy limit jest niższy i wynosi maksymalnie <strong>6-krotność</strong> czynszu.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <h3 class="font-display font-bold text-base text-slate-900 mb-2">Wymogi najmu okazjonalnego</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Aby najem okazjonalny chronił właściciela, najemca musi złożyć akt notarialny o poddaniu się egzekucji oraz wskazać lokal zastępczy wraz ze zgodą jego właściciela. Właściciel zgłasza umowę do urzędu skarbowego w ciągu <strong>14 dni</strong>.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <h3 class="font-display font-bold text-base text-slate-900 mb-2">Protokół zdawczo-odbiorczy</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Spisanie stanów liczników prądu, wody i gazu oraz liczby przekazanych kluczy w dniu wydania kluczy stanowi podstawę do bezspornego rozliczenia kaucji przy zakończeniu umowy.
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-8 text-xs text-slate-400">
+        Informacja: Wygenerowane dokumenty mają charakter wzorcowy i informacyjny. W sytuacjach niestandardowych zalecana jest konsultacja z radcą prawnym lub adwokatem.
+      </p>
+    </div>
+  </section>
+
+  <!-- MODAL POTWIERDZENIA WYCZYSZCZENIA FORMULARZA -->
+  <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="font-display text-lg font-bold text-slate-900">Wyczyścić wszystkie pola?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Spowoduje to usunięcie wprowadzonych danych z pamięci przeglądarki i przywrócenie pustego szablonu umowy.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          Anuluj
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition">
+          Tak, wyczyść
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST POWIADOMIENIA -->
+  <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Gotowe</span>
+  </div>
+
+  <!-- LOGIKA APLIKACJI -->
+  <script>
+    const STORAGE_KEY = 'kreator_umow_najmu_original_v1';
+
+    const WIZARD_STEPS = [
+      { id: 1, short: '1. Tryb' },
+      { id: 2, short: '2. Strony' },
+      { id: 3, short: '3. Lokal' },
+      { id: 4, short: '4. Okres' },
+      { id: 5, short: '5. Płatności' },
+      { id: 6, short: '6. Zasady' },
+      { id: 7, short: '7. Finał' }
+    ];
+
+    const UTILITIES = [
+      { key: 'electricity', name: 'Energia elektryczna' },
+      { key: 'gas', name: 'Gaz' },
+      { key: 'water', name: 'Zimna i ciepła woda oraz ścieki' },
+      { key: 'heating', name: 'Centralne ogrzewanie' },
+      { key: 'internet', name: 'Internet i telewizja' },
+      { key: 'trash', name: 'Gospodarowanie odpadami (śmieci)' }
+    ];
+
+    function todayISO() {
+      const now = new Date();
+      return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function createInitialState() {
+      return {
+        step: 1,
+        contractType: 'ordinary', // 'ordinary' | 'occasional' | 'room'
+        landlords: [
+          { name: '', address: '', idType: 'PESEL', idNumber: '', email: '', phone: '' }
+        ],
+        tenants: [
+          { name: '', address: '', idType: 'PESEL', idNumber: '', email: '', phone: '' }
+        ],
+        local: {
+          address: '',
+          area: '',
+          rooms: '',
+          roomDesc: '',
+          kw: '',
+          court: '',
+          equipment: ''
+        },
+        period: {
+          durationType: 'fixed', // 'fixed' | 'indefinite'
+          startDate: todayISO(),
+          endDate: '',
+          noticePeriod: '1 miesiąc',
+          reasons: {
+            l1: true,
+            l2: true,
+            l3: true,
+            t1: true,
+            t2: true,
+            t3: true
+          }
+        },
+        payments: {
+          rent: '',
+          deposit: '',
+          adminPayer: 'tenant', // 'tenant' | 'landlord' | 'included'
+          adminFee: '',
+          utilities: {
+            electricity: 'tenant',
+            gas: 'tenant',
+            water: 'tenant',
+            heating: 'tenant',
+            internet: 'tenant',
+            trash: 'tenant'
+          },
+          dueDay: '10',
+          iban: ''
+        },
+        rules: {
+          pets: false,
+          smoking: false,
+          sublease: false,
+          maxOccupants: '',
+          keysCount: '2',
+          includeProtocol: true,
+          meters: {
+            electricity: '',
+            coldWater: '',
+            hotWater: '',
+            gas: ''
+          }
+        },
+        signing: {
+          city: '',
+          date: todayISO(),
+          language: 'pl'
+        }
+      };
+    }
+
+    let appState = loadFromStorage();
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return createInitialState();
+        const parsed = JSON.parse(saved);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          landlords: Array.isArray(parsed.landlords) && parsed.landlords.length ? parsed.landlords : base.landlords,
+          tenants: Array.isArray(parsed.tenants) && parsed.tenants.length ? parsed.tenants : base.tenants,
+          local: { ...base.local, ...(parsed.local || {}) },
+          period: {
+            ...base.period,
+            ...(parsed.period || {}),
+            reasons: { ...base.period.reasons, ...(parsed.period?.reasons || {}) }
+          },
+          payments: {
+            ...base.payments,
+            ...(parsed.payments || {}),
+            utilities: { ...base.payments.utilities, ...(parsed.payments?.utilities || {}) }
+          },
+          rules: {
+            ...base.rules,
+            ...(parsed.rules || {}),
+            meters: { ...base.rules.meters, ...(parsed.rules?.meters || {}) }
+          },
+          signing: { ...base.signing, ...(parsed.signing || {}) }
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function updatePath(path, val) {
+      const parts = path.split('.');
+      let ref = appState;
+      for (let i = 0; i < parts.length - 1; i++) {
+        ref = ref[parts[i]];
+      }
+      ref[parts[parts.length - 1]] = val;
+      persistState();
+      renderLiveDocument();
+    }
+
+    // Nawigacja kroków
+    function goToStep(stepNum) {
+      appState.step = Math.max(1, Math.min(7, stepNum));
+      persistState();
+
+      document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('hidden'));
+      const active = document.getElementById(`wizard-step-${appState.step}`);
+      if (active) active.classList.remove('hidden');
+
+      document.getElementById('step-counter-text').textContent = `Krok ${appState.step} z 7`;
+      document.getElementById('progress-bar').style.width = `${(appState.step / 7) * 100}%`;
+
+      const btnBack = document.getElementById('btn-step-back');
+      const btnNext = document.getElementById('btn-step-next');
+
+      if (appState.step > 1) btnBack.classList.remove('hidden');
+      else btnBack.classList.add('hidden');
+
+      if (appState.step === 7) btnNext.classList.add('hidden');
+      else btnNext.classList.remove('hidden');
+
+      renderStepNavPills();
+    }
+
+    function changeStep(delta) {
+      goToStep(appState.step + delta);
+    }
+
+    function renderStepNavPills() {
+      const container = document.getElementById('step-nav-pills');
+      container.innerHTML = WIZARD_STEPS.map(s => {
+        const active = s.id === appState.step;
+        return `
+          <button type="button" onclick="goToStep(${s.id})"
+            class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+              active
+                ? 'bg-emerald-700 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+            }">
+            ${s.short}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Przełączanie widoku na telefonach
+    function switchMobilePane(pane) {
+      const formPane = document.getElementById('form-pane');
+      const prevPane = document.getElementById('preview-pane');
+      const tabForm = document.getElementById('mob-tab-form');
+      const tabPrev = document.getElementById('mob-tab-preview');
+
+      if (pane === 'preview') {
+        formPane.classList.add('hidden');
+        prevPane.classList.remove('hidden');
+        tabPrev.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition';
+        tabForm.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-700 border border-slate-200 transition';
+      } else {
+        prevPane.classList.add('hidden');
+        formPane.classList.remove('hidden');
+        tabForm.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition';
+        tabPrev.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-700 border border-slate-200 transition';
+      }
+    }
+
+    // Etap 1: Rodzaj umowy
+    function selectContractType(type) {
+      appState.contractType = type;
+      if (type === 'occasional') {
+        appState.period.durationType = 'fixed';
+      }
+      persistState();
+      syncAllInputs();
+      renderLiveDocument();
+    }
+
+    // Etap 2: Strony (Wynajmujący i Najemcy)
+    function renderPartiesGroup(groupKey, containerId, singularLabel) {
+      const list = appState[groupKey];
+      const container = document.getElementById(containerId);
+
+      container.innerHTML = list.map((person, idx) => {
+        const label = list.length > 1 ? `${singularLabel} #${idx + 1}` : singularLabel;
+        const removeBtn = list.length > 1
+          ? `<button type="button" onclick="removeParty('${groupKey}', ${idx})" class="text-[11px] font-semibold text-red-600 hover:underline">Usuń</button>`
+          : '';
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">${label}</span>
+              ${removeBtn}
+            </div>
+            <div>
+              <input type="text" value="${escAttr(person.name)}"
+                oninput="updateParty('${groupKey}', ${idx}, 'name', this.value)"
+                placeholder="Imię i nazwisko"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div>
+              <input type="text" value="${escAttr(person.address)}"
+                oninput="updateParty('${groupKey}', ${idx}, 'address', this.value)"
+                placeholder="Adres zamieszkania (ulica, nr domu/lokalu, kod, miasto)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              <select onchange="updateParty('${groupKey}', ${idx}, 'idType', this.value)"
+                class="col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-emerald-700">
+                <option value="PESEL" ${person.idType === 'PESEL' ? 'selected' : ''}>PESEL</option>
+                <option value="Dowód osobisty" ${person.idType === 'Dowód osobisty' ? 'selected' : ''}>Dowód osobisty</option>
+                <option value="Paszport" ${person.idType === 'Paszport' ? 'selected' : ''}>Paszport</option>
+              </select>
+              <input type="text" value="${escAttr(person.idNumber)}"
+                oninput="updateParty('${groupKey}', ${idx}, 'idNumber', this.value)"
+                placeholder="Numer identyfikatora (opcjonalnie)"
+                class="col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-700" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="email" value="${escAttr(person.email)}"
+                oninput="updateParty('${groupKey}', ${idx}, 'email', this.value)"
+                placeholder="E-mail (opcjonalnie)"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-700" />
+              <input type="tel" value="${escAttr(person.phone)}"
+                oninput="updateParty('${groupKey}', ${idx}, 'phone', this.value)"
+                placeholder="Telefon (opcjonalnie)"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-700" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateParty(groupKey, idx, field, val) {
+      if (appState[groupKey][idx]) {
+        appState[groupKey][idx][field] = val;
+        persistState();
+        renderLiveDocument();
+      }
+    }
+
+    function addParty(groupKey) {
+      appState[groupKey].push({ name: '', address: '', idType: 'PESEL', idNumber: '', email: '', phone: '' });
+      persistState();
+      renderPartiesGroup('landlords', 'landlords-list', 'Wynajmujący');
+      renderPartiesGroup('tenants', 'tenants-list', 'Najemca');
+      renderLiveDocument();
+    }
+
+    function removeParty(groupKey, idx) {
+      if (appState[groupKey].length > 1) {
+        appState[groupKey].splice(idx, 1);
+        persistState();
+        renderPartiesGroup('landlords', 'landlords-list', 'Wynajmujący');
+        renderPartiesGroup('tenants', 'tenants-list', 'Najemca');
+        renderLiveDocument();
+      }
+    }
+
+    // Etap 4: Okres najmu
+    function setDuration(type) {
+      if (appState.contractType === 'occasional' && type === 'indefinite') return;
+      appState.period.durationType = type;
+      persistState();
+      syncDurationControls();
+      renderLiveDocument();
+    }
+
+    function syncDurationControls() {
+      const btnFix = document.getElementById('btn-dur-fixed');
+      const btnInd = document.getElementById('btn-dur-indefinite');
+      const endField = document.getElementById('end-date-field');
+      const occAlert = document.getElementById('occ-dur-alert');
+      const isOcc = appState.contractType === 'occasional';
+
+      if (isOcc) occAlert.classList.remove('hidden');
+      else occAlert.classList.add('hidden');
+
+      if (appState.period.durationType === 'fixed') {
+        btnFix.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-2xs';
+        btnInd.className = `py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 ${isOcc ? 'opacity-40 cursor-not-allowed' : 'hover:text-slate-900'}`;
+        endField.classList.remove('hidden');
+      } else {
+        btnInd.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-2xs';
+        btnFix.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        endField.classList.add('hidden');
+      }
+    }
+
+    // Etap 5: Płatności, kaucja i media
+    function validateDepositLimit() {
+      const rent = parseFloat(appState.payments.rent) || 0;
+      const deposit = parseFloat(appState.payments.deposit) || 0;
+      const maxMult = appState.contractType === 'occasional' ? 6 : 12;
+
+      const infoEl = document.getElementById('deposit-limit-info');
+      const alertEl = document.getElementById('deposit-limit-alert');
+
+      infoEl.textContent = `Limit ustawowy: do ${maxMult}-krotności czynszu${rent > 0 ? ` (maks. ${(rent * maxMult).toLocaleString('pl-PL')} zł)` : ''}`;
+
+      if (rent > 0 && deposit > rent * maxMult) {
+        alertEl.innerHTML = `<strong>Przekroczono ustawowy limit kaucji:</strong> Dla tego rodzaju umowy maksymalna dopuszczalna kaucja wynosi <strong>${(rent * maxMult).toLocaleString('pl-PL')} zł</strong> (${maxMult} × czynsz).`;
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function setAdminPayer(payer) {
+      appState.payments.adminPayer = payer;
+      persistState();
+      syncAdminPayerUI();
+      renderLiveDocument();
+    }
+
+    function syncAdminPayerUI() {
+      document.querySelectorAll('.adm-payer-btn').forEach(btn => {
+        const active = btn.dataset.admpayer === appState.payments.adminPayer;
+        btn.className = active
+          ? 'adm-payer-btn py-1.5 rounded-md text-xs font-semibold transition bg-emerald-700 text-white shadow-2xs'
+          : 'adm-payer-btn py-1.5 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900';
+      });
+      const box = document.getElementById('adm-amount-box');
+      if (appState.payments.adminPayer === 'tenant') box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    }
+
+    function renderUtilitiesTable() {
+      const tbody = document.getElementById('utilities-rows');
+      tbody.innerHTML = UTILITIES.map(u => {
+        const cur = appState.payments.utilities[u.key] || 'tenant';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-medium text-slate-800">${u.name}</td>
+            <td class="py-2 px-2 text-center">
+              <input type="radio" name="u-${u.key}" ${cur === 'tenant' ? 'checked' : ''} onchange="setUtilPayer('${u.key}', 'tenant')" class="text-emerald-700 focus:ring-emerald-700 cursor-pointer" />
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="radio" name="u-${u.key}" ${cur === 'landlord' ? 'checked' : ''} onchange="setUtilPayer('${u.key}', 'landlord')" class="text-emerald-700 focus:ring-emerald-700 cursor-pointer" />
+            </td>
+            <td class="py-2 px-2 text-center">
+              <input type="radio" name="u-${u.key}" ${cur === 'included' ? 'checked' : ''} onchange="setUtilPayer('${u.key}', 'included')" class="text-emerald-700 focus:ring-emerald-700 cursor-pointer" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setUtilPayer(key, payer) {
+      appState.payments.utilities[key] = payer;
+      persistState();
+      renderLiveDocument();
+    }
+
+    function formatIban(el) {
+      let clean = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let out = '';
+      if (clean.startsWith('PL')) {
+        const nums = clean.slice(2, 28);
+        const chunks = nums.match(/.{1,4}/g) || [];
+        out = 'PL' + (chunks.length ? ' ' + chunks.join(' ') : '');
+      } else {
+        const nums = clean.slice(0, 26);
+        if (nums.length > 2) {
+          out = nums.slice(0, 2) + ' ' + (nums.slice(2).match(/.{1,4}/g) || []).join(' ');
+        } else {
+          out = nums;
+        }
+      }
+      el.value = out;
+      updatePath('payments.iban', out);
+    }
+
+    // Etap 7: Język
+    function setLanguage(lang) {
+      appState.signing.language = lang;
+      persistState();
+      syncLanguageButtons();
+      renderLiveDocument();
+    }
+
+    function syncLanguageButtons() {
+      document.querySelectorAll('.lang-option-btn').forEach(btn => {
+        const active = btn.dataset.lang === appState.signing.language;
+        btn.className = active
+          ? 'lang-option-btn py-2.5 px-3 rounded-xl border border-emerald-700 bg-emerald-700 text-white text-xs font-semibold transition shadow-2xs'
+          : 'lang-option-btn py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-slate-400 text-xs font-semibold transition';
+      });
+    }
+
+    // Synchronizacja wszystkich kontrolek formularza ze stanem
+    function syncAllInputs() {
+      // Karty trybu umowy
+      document.querySelectorAll('.contract-option').forEach(btn => {
+        const selected = btn.dataset.contract === appState.contractType;
+        const ind = btn.querySelector('.option-indicator');
+        if (selected) {
+          btn.classList.remove('border-slate-200', 'bg-white', 'hover:border-slate-300');
+          btn.classList.add('border-emerald-700', 'bg-emerald-50/30', 'shadow-2xs');
+          ind.className = 'option-indicator w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-emerald-700 text-white text-xs font-bold';
+          ind.textContent = '✓';
+        } else {
+          btn.classList.remove('border-emerald-700', 'bg-emerald-50/30', 'shadow-2xs');
+          btn.classList.add('border-slate-200', 'bg-white', 'hover:border-slate-300');
+          ind.className = 'option-indicator w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 border border-slate-300';
+          ind.textContent = '';
+        }
+      });
+
+      // Strony
+      renderPartiesGroup('landlords', 'landlords-list', 'Wynajmujący');
+      renderPartiesGroup('tenants', 'tenants-list', 'Najemca');
+
+      // Lokal
+      document.getElementById('inp-local-address').value = appState.local.address || '';
+      document.getElementById('inp-local-area').value = appState.local.area || '';
+      document.getElementById('inp-local-rooms').value = appState.local.rooms || '';
+      document.getElementById('inp-local-roomDesc').value = appState.local.roomDesc || '';
+      document.getElementById('inp-local-kw').value = appState.local.kw || '';
+      document.getElementById('inp-local-court').value = appState.local.court || '';
+      document.getElementById('inp-local-equipment').value = appState.local.equipment || '';
+
+      const roomBox = document.getElementById('room-specific-box');
+      if (appState.contractType === 'room') roomBox.classList.remove('hidden');
+      else roomBox.classList.add('hidden');
+
+      // Okres
+      document.getElementById('inp-period-start').value = appState.period.startDate || '';
+      document.getElementById('inp-period-end').value = appState.period.endDate || '';
+      document.getElementById('inp-period-notice').value = appState.period.noticePeriod || '1 miesiąc';
+      document.getElementById('chk-l1').checked = !!appState.period.reasons.l1;
+      document.getElementById('chk-l2').checked = !!appState.period.reasons.l2;
+      document.getElementById('chk-l3').checked = !!appState.period.reasons.l3;
+      document.getElementById('chk-t1').checked = !!appState.period.reasons.t1;
+      document.getElementById('chk-t2').checked = !!appState.period.reasons.t2;
+      document.getElementById('chk-t3').checked = !!appState.period.reasons.t3;
+      syncDurationControls();
+
+      // Płatności
+      document.getElementById('inp-pay-rent').value = appState.payments.rent || '';
+      document.getElementById('inp-pay-deposit').value = appState.payments.deposit || '';
+      document.getElementById('inp-pay-adminFee').value = appState.payments.adminFee || '';
+      document.getElementById('inp-pay-dueDay').value = appState.payments.dueDay || '10';
+      document.getElementById('inp-pay-iban').value = appState.payments.iban || '';
+      syncAdminPayerUI();
+      renderUtilitiesTable();
+      validateDepositLimit();
+
+      // Zasady i protokół
+      document.getElementById('chk-pets').checked = !!appState.rules.pets;
+      document.getElementById('chk-smoking').checked = !!appState.rules.smoking;
+      document.getElementById('chk-sublease').checked = !!appState.rules.sublease;
+      document.getElementById('inp-rules-maxOcc').value = appState.rules.maxOccupants || '';
+      document.getElementById('inp-rules-keys').value = appState.rules.keysCount || '';
+      document.getElementById('chk-include-protocol').checked = !!appState.rules.includeProtocol;
+      document.getElementById('inp-meter-elec').value = appState.rules.meters.electricity || '';
+      document.getElementById('inp-meter-cold').value = appState.rules.meters.coldWater || '';
+      document.getElementById('inp-meter-hot').value = appState.rules.meters.hotWater || '';
+      document.getElementById('inp-meter-gas').value = appState.rules.meters.gas || '';
+
+      // Finał
+      document.getElementById('inp-sign-city').value = appState.signing.city || '';
+      document.getElementById('inp-sign-date').value = appState.signing.date || '';
+      syncLanguageButtons();
+    }
+
+    // Słowniki do kolumn dwujęzycznych
+    const BILINGUAL_DICT = {
+      en: {
+        name: 'English',
+        tOrdinary: 'RESIDENTIAL LEASE AGREEMENT',
+        tOccasional: 'OCCASIONAL LEASE AGREEMENT',
+        tRoom: 'ROOM LEASE AGREEMENT',
+        intro: 'Concluded on {DATE} in {CITY} between:',
+        landlordLabel: 'hereinafter referred to as the “Landlord”,',
+        and: 'and',
+        tenantLabel: 'hereinafter referred to as the “Tenant”,',
+        p1Title: '§ 1. Subject of the Lease',
+        p1Body: 'The Landlord declares to hold full legal title to the residential premises described in the Polish column and lets the premises (or designated room with access to shared areas) to the Tenant exclusively for residential purposes.',
+        p2Title: '§ 2. Term of the Agreement',
+        p2Fixed: 'This Agreement is entered into for a fixed period from the start date to the end date specified alongside.',
+        p2Indef: 'This Agreement is entered into for an indefinite period starting from the date specified alongside.',
+        p3Title: '§ 3. Rent, Utilities and Security Deposit',
+        p3Body: 'The Tenant agrees to pay monthly rent, administrative charges, and utility fees according to the allocation alongside by the specified day of each month to the Landlord’s IBAN account, and to provide the refundable security deposit.',
+        p4Title: '§ 4. Rules of Use & Handover',
+        p4Body: 'The Tenant shall maintain the premises in good condition and comply with the house rules regarding pets, smoking, and subleasing specified alongside. Handover is documented in a handover protocol.',
+        p5Title: '§ 5. Termination',
+        p5Body: 'Either Party may terminate this Agreement in writing with the notice period specified alongside in the cases set out in this Agreement and Polish statutory law.',
+        p6Title: '§ 6. Final Provisions',
+        p6Body: 'Amendments require written form. In the event of any discrepancy between the Polish and English texts, the Polish version shall prevail.',
+        sigL: 'Landlord’s Signature',
+        sigT: 'Tenant’s Signature'
+      },
+      uk: {
+        name: 'Українська',
+        tOrdinary: 'ДОГОВІР ОРЕНДИ ЖИТЛОВОГО ПРИМІЩЕННЯ',
+        tOccasional: 'ДОГОВІР ОКАЗІОНАЛЬНОЇ ОРЕНДИ ЖИТЛА',
+        tRoom: 'ДОГОВІР ОРЕНДИ КІМНАТИ',
+        intro: 'Укладений {DATE} у м. {CITY} між:',
+        landlordLabel: 'далі іменується «Орендодавець»,',
+        and: 'та',
+        tenantLabel: 'далі іменується «Орендар»,',
+        p1Title: '§ 1. Предмет договору оренди',
+        p1Body: 'Орендодавець заявляє, що є власником житлового приміщення, вказаного у польській колонці, та передає його Орендарю (або визначену кімнату зі спільними приміщеннями) виключно для проживання.',
+        p2Title: '§ 2. Строк дії договору',
+        p2Fixed: 'Цей Договір укладено на визначений строк з дати початку до дати закінчення, вказаних поруч.',
+        p2Indef: 'Цей Договір укладено на невизначений строк з дати початку, вказаної поруч.',
+        p3Title: '§ 3. Орендна плата, комунальні послуги та застава',
+        p3Body: 'Орендар зобов’язується щомісяця сплачувати орендну плату, адміністративні витрати та комунальні послуги згідно з розподілом поруч на банківський рахунок Орендодавця, а також внести зворотну кауцію.',
+        p4Title: '§ 4. Правила користування та передача',
+        p4Body: 'Орендар зобов’язується підтримувати приміщення в належному стані та дотримуватися правил щодо тварин, паління та суборенди. Передача оформлюється актом приймання-передачі.',
+        p5Title: '§ 5. Розірвання договору',
+        p5Body: 'Кожна зі Сторін може розірвати цей Договір у письмовій формі з дотриманням строку попередження у випадках, передбачених Договором та законодавством Польщі.',
+        p6Title: '§ 6. Прикінцеві положення',
+        p6Body: 'Зміни потребують письмової форми. У разі розбіжностей між польською та українською версіями переважну силу має польська версія.',
+        sigL: 'Підпис Орендодавця',
+        sigT: 'Підпис Орендаря'
+      },
+      de: {
+        name: 'Deutsch',
+        tOrdinary: 'WOHNRAUMMIETVERTRAG',
+        tOccasional: 'GELEGENHEITSMIETVERTRAG (NAJEM OKAZJONALNY)',
+        tRoom: 'ZIMMERMIETVERTRAG',
+        intro: 'Abgeschlossen am {DATE} in {CITY} zwischen:',
+        landlordLabel: 'nachfolgend „Vermieter“ genannt,',
+        and: 'und',
+        tenantLabel: 'nachfolgend „Mieter“ genannt,',
+        p1Title: '§ 1. Mietgegenstand',
+        p1Body: 'Der Vermieter erklärt, Eigentümer der in der polnischen Spalte bezeichneten Wohnung zu sein und vermietet diese (bzw. das Zimmer samt Gemeinschaftsräumen) ausschließlich zu Wohnzwecken.',
+        p2Title: '§ 2. Mietdauer',
+        p2Fixed: 'Dieser Vertrag wird auf bestimmte Zeit vom nebenstehenden Beginn- bis zum Enddatum geschlossen.',
+        p2Indef: 'Dieser Vertrag wird auf unbestimmte Zeit ab dem nebenstehenden Datum geschlossen.',
+        p3Title: '§ 3. Miete, Nebenkosten und Kaution',
+        p3Body: 'Der Mieter verpflichtet sich zur monatlichen Zahlung der Miete, Verwaltungskosten und Nebenkosten gemäß der nebenstehenden Aufteilung auf das Bankkonto des Vermieters sowie zur Leistung der Kaution.',
+        p4Title: '§ 4. Nutzungsregeln und Übergabe',
+        p4Body: 'Der Mieter nutzt die Räume ausschließlich zu Wohnzwecken und beachtet die Regelungen zu Haustieren, Rauchen und Untervermietung. Die Übergabe erfolgt mittels Übergabeprotokoll.',
+        p5Title: '§ 5. Kündigung',
+        p5Body: 'Jede Partei kann diesen Vertrag schriftlich unter Einhaltung der nebenstehenden Kündigungsfrist aus den im Vertrag und im polnischen Gesetz vorgesehenen Gründen kündigen.',
+        p6Title: '§ 6. Schlussbestimmungen',
+        p6Body: 'Änderungen bedürfen der Schriftform. Bei Abweichungen zwischen der polnischen und der deutschen Fassung ist die polnische Fassung maßgebend.',
+        sigL: 'Unterschrift des Vermieters',
+        sigT: 'Unterschrift des Mieters'
+      },
+      es: {
+        name: 'Español',
+        tOrdinary: 'CONTRATO DE ARRENDAMIENTO DE VIVIENDA',
+        tOccasional: 'CONTRATO DE ARRENDAMIENTO OCASIONAL',
+        tRoom: 'CONTRATO DE ARRENDAMIENTO DE HABITACIÓN',
+        intro: 'Celebrado el {DATE} en {CITY} entre:',
+        landlordLabel: 'en adelante el «Arrendador»,',
+        and: 'y',
+        tenantLabel: 'en adelante el «Arrendatario»,',
+        p1Title: '§ 1. Objeto del Arrendamiento',
+        p1Body: 'El Arrendador declara ser propietario de la vivienda descrita en la columna polaca y la cede en arrendamiento al Arrendatario exclusivamente para uso residencial.',
+        p2Title: '§ 2. Duración del Contrato',
+        p2Fixed: 'Este Contrato se celebra por tiempo determinado desde la fecha de inicio hasta la fecha de finalización indicadas.',
+        p2Indef: 'Este Contrato se celebra por tiempo indefinido a partir de la fecha indicada.',
+        p3Title: '§ 3. Renta, Suministros y Fianza',
+        p3Body: 'El Arrendatario abonará mensualmente la renta, gastos comunitarios y suministros según el desglose adjunto en la cuenta bancaria del Arrendador, y constituirá la fianza legal.',
+        p4Title: '§ 4. Normas de Uso y Entrega',
+        p4Body: 'El Arrendatario respetará las normas sobre mascotas, tabaco y subarriendo. La entrega se documenta mediante acta de entrega.',
+        p5Title: '§ 5. Resolución',
+        p5Body: 'Cualquiera de las Partes podrá resolver el Contrato por escrito con el preaviso indicado en los supuestos previstos en este Contrato y la ley polaca.',
+        p6Title: '§ 6. Disposiciones Finales',
+        p6Body: 'Toda modificación requiere forma escrita. En caso de discrepancia, prevalecerá la versión polaca.',
+        sigL: 'Firma del Arrendador',
+        sigT: 'Firma del Arrendatario'
+      },
+      ru: {
+        name: 'Русский',
+        tOrdinary: 'ДОГОВОР НАЙМА ЖИЛОГО ПОМЕЩЕНИЯ',
+        tOccasional: 'ДОГОВОР ОКАЗИОНАЛЬНОГО НАЙМА ЖИЛЬЯ',
+        tRoom: 'ДОГОВОР НАЙМА КОМНАТЫ',
+        intro: 'Заключен {DATE} в г. {CITY} между:',
+        landlordLabel: 'именуемым в дальнейшем «Наймодатель»,',
+        and: 'и',
+        tenantLabel: 'именуемым в дальнейшем «Наниматель»,',
+        p1Title: '§ 1. Предмет договора',
+        p1Body: 'Наймодатель заявляет, что является собственником жилого помещения, указанного в польской колонке, и передает его Нанимателю для проживания.',
+        p2Title: '§ 2. Срок действия договора',
+        p2Fixed: 'Настоящий Договор заключен на определенный срок с даты начала по дату окончания, указанные рядом.',
+        p2Indef: 'Настоящий Договор заключен на неопределенный срок с даты начала, указанной рядом.',
+        p3Title: '§ 3. Плата за наем, коммунальные услуги и залог',
+        p3Body: 'Наниматель обязуется ежемесячно оплачивать плату за наем, административные расходы и коммунальные услуги согласно распределению рядом на счет Наймодателя, а также внести возвратный залог.',
+        p4Title: '§ 4. Правила пользования и передача',
+        p4Body: 'Наниматель обязуется соблюдать правила в отношении животных, курения и поднайма. Передача оформляется актом приема-передачи.',
+        p5Title: '§ 5. Расторжение договора',
+        p5Body: 'Каждая из Сторон вправе расторгнуть Договор в письменной форме с соблюдением срока уведомления в случаях, предусмотренных Договором и законодательством Польши.',
+        p6Title: '§ 6. Заключительные положения',
+        p6Body: 'Изменения требуют письменной формы. В случае разночтений преимущественную силу имеет польская версия договора.',
+        sigL: 'Подпись Наймодателя',
+        sigT: 'Подпись Нанимателя'
+      }
+    };
+
+    function escHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escAttr(s) {
+      return escHtml(s);
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '........................';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]} r.` : iso;
+    }
+
+    function fieldOrBlank(val, dots = '............................................') {
+      return val && String(val).trim()
+        ? `<strong>${escHtml(String(val).trim())}</strong>`
+        : `<span class="text-slate-400 font-sans tracking-wider">${dots}</span>`;
+    }
+
+    // Generowanie podglądu arkusza A4 na żywo
+    function renderLiveDocument() {
+      const container = document.getElementById('live-a4-document');
+      const isBilingual = appState.signing.language !== 'pl';
+      const langKey = isBilingual ? appState.signing.language.split('-')[1] : null;
+      const tr = langKey ? BILINGUAL_DICT[langKey] : null;
+
+      let titlePL = 'UMOWA NAJMU LOKALU MIESZKALNEGO';
+      if (appState.contractType === 'occasional') titlePL = 'UMOWA NAJMU OKAZJONALNEGO LOKALU MIESZKALNEGO';
+      if (appState.contractType === 'room') titlePL = 'UMOWA NAJMU POKOJU W LOKALU MIESZKALNYM';
+
+      let titleForeign = '';
+      if (tr) {
+        titleForeign = appState.contractType === 'occasional'
+          ? tr.tOccasional
+          : (appState.contractType === 'room' ? tr.tRoom : tr.tOrdinary);
+      }
+
+      const landlordsHTML = appState.landlords.map((l, i) => `
+        <p class="mb-1.5">
+          ${appState.landlords.length > 1 ? `<strong>${i + 1}.</strong> ` : ''}${fieldOrBlank(l.name, '................................................')},
+          zamieszkałym/ą pod adresem: ${fieldOrBlank(l.address, '....................................................................')},
+          legitymującym/ą się dokumentem <strong>${escHtml(l.idType)}</strong>: ${fieldOrBlank(l.idNumber, '..........................')}${l.email ? `, e-mail: ${escHtml(l.email)}` : ''}${l.phone ? `, tel.: ${escHtml(l.phone)}` : ''},
+        </p>
+      `).join('') + `<p class="mb-3 italic">${appState.landlords.length > 1 ? 'zwanymi dalej łącznie „Wynajmującym”,' : 'zwanym/ą dalej „Wynajmującym”,'}</p>`;
+
+      const tenantsHTML = appState.tenants.map((t, i) => `
+        <p class="mb-1.5">
+          ${appState.tenants.length > 1 ? `<strong>${i + 1}.</strong> ` : ''}${fieldOrBlank(t.name, '................................................')},
+          zamieszkałym/ą pod adresem: ${fieldOrBlank(t.address, '....................................................................')},
+          legitymującym/ą się dokumentem <strong>${escHtml(t.idType)}</strong>: ${fieldOrBlank(t.idNumber, '..........................')}${t.email ? `, e-mail: ${escHtml(t.email)}` : ''}${t.phone ? `, tel.: ${escHtml(t.phone)}` : ''},
+        </p>
+      `).join('') + `<p class="mb-3 italic">${appState.tenants.length > 1 ? 'zwanymi dalej łącznie i solidarnie „Najemcą”,' : 'zwanym/ą dalej „Najemcą”,'}</p>`;
+
+      // § 1 Przedmiot najmu
+      const areaTxt = appState.local.area ? ` o powierzchni użytkowej <strong>${escHtml(appState.local.area)} m²</strong>` : '';
+      const roomsTxt = appState.local.rooms ? `, składającego się z <strong>${escHtml(appState.local.rooms)}</strong> pokoi oraz pomieszczeń przynależnych` : '';
+      const kwTxt = appState.local.kw
+        ? `, dla którego ${appState.local.court ? escHtml(appState.local.court) : 'właściwy Sąd Rejonowy'} prowadzi księgę wieczystą nr <strong>${escHtml(appState.local.kw)}</strong>`
+        : '';
+
+      let s1 = `<p class="mb-1.5">1. Wynajmujący oświadcza, że przysługuje mu tytuł prawny do lokalu mieszkalnego położonego pod adresem: ${fieldOrBlank(appState.local.address, '....................................................................')}${areaTxt}${roomsTxt}${kwTxt} (zwanego dalej „Lokalem”).</p>`;
+
+      if (appState.contractType === 'room') {
+        s1 += `<p class="mb-1.5">2. Przedmiotem najmu jest pokój mieszkalny w Lokalu: ${fieldOrBlank(appState.local.roomDesc, '....................................................................')}, oddany Najemcy do wyłącznego używania, wraz z prawem do współkorzystania z kuchni, łazienki z WC oraz przedpokoju (części wspólnych Lokalu).</p>`;
+      } else {
+        s1 += `<p class="mb-1.5">2. Wynajmujący oddaje Najemcy Lokal do używania wyłącznie w celach mieszkaniowych, a Najemca Lokal ten przyjmuje i zobowiązuje się płacić umówiony czynsz oraz opłaty eksploatacyjne.</p>`;
+      }
+
+      s1 += appState.local.equipment && appState.local.equipment.trim()
+        ? `<p class="mb-1.5">3. Wyposażenie Lokalu obejmuje w szczególności: ${escHtml(appState.local.equipment.trim())}.</p>`
+        : `<p class="mb-1.5">3. Szczegółowy stan techniczny Lokalu oraz znajdującego się w nim wyposażenia określa protokół zdawczo-odbiorczy.</p>`;
+
+      if (appState.contractType === 'occasional') {
+        s1 += `<p class="mb-1.5">4. Wynajmujący oświadcza, że jest osobą fizyczną nieprowadzącą działalności gospodarczej w zakresie wynajmowania lokali, a umowa stanowi umowę najmu okazjonalnego w rozumieniu art. 19a ustawy o ochronie praw lokatorów.</p>`;
+      }
+
+      // § 2 Czas trwania
+      let s2 = appState.period.durationType === 'fixed'
+        ? `<p class="mb-1.5">1. Umowa zostaje zawarta na <strong>czas oznaczony</strong> od dnia <strong>${fmtDate(appState.period.startDate)}</strong> do dnia <strong>${fmtDate(appState.period.endDate)}</strong>.</p>`
+        : `<p class="mb-1.5">1. Umowa zostaje zawarta na <strong>czas nieoznaczony</strong>, począwszy od dnia <strong>${fmtDate(appState.period.startDate)}</strong>.</p>`;
+
+      if (appState.contractType === 'occasional') {
+        s2 += `<p class="mb-1.5">2. Warunkiem skuteczności najmu okazjonalnego jest załączenie przez Najemcę oświadczenia w formie aktu notarialnego o poddaniu się egzekucji i zobowiązaniu do opróżnienia i wydania Lokalu (art. 777 § 1 pkt 4 KPC), wskazania lokalu zastępczego oraz oświadczenia właściciela tego lokalu z podpisem notarialnie poświadczonym. Wynajmujący zgłasza zawarcie umowy naczelnikowi urzędu skarbowego w terminie 14 dni od rozpoczęcia najmu.</p>`;
+      }
+
+      // § 3 Płatności
+      const rentStr = appState.payments.rent ? `${Number(appState.payments.rent).toLocaleString('pl-PL')} zł` : '................ zł';
+      const depStr = appState.payments.deposit ? `${Number(appState.payments.deposit).toLocaleString('pl-PL')} zł` : '................ zł';
+      const dueStr = appState.payments.dueDay || '10';
+      const ibanStr = appState.payments.iban ? `<strong>${escHtml(appState.payments.iban)}</strong>` : '....................................................................';
+
+      let admSentence = '';
+      if (appState.payments.adminPayer === 'tenant') {
+        const admVal = appState.payments.adminFee ? ` w obecnej wysokości <strong>${Number(appState.payments.adminFee).toLocaleString('pl-PL')} zł</strong> miesięcznie` : '';
+        admSentence = `Opłaty administracyjne na rzecz wspólnoty lub spółdzielni ponosi <strong>Najemca</strong>${admVal} (według faktycznych naliczeń zarządcy).`;
+      } else if (appState.payments.adminPayer === 'landlord') {
+        admSentence = `Opłaty administracyjne na rzecz wspólnoty lub spółdzielni ponosi we własnym zakresie <strong>Wynajmujący</strong>.`;
+      } else {
+        admSentence = `Opłaty administracyjne na rzecz wspólnoty lub spółdzielni są <strong>wliczone w czynsz najmu</strong>.`;
+      }
+
+      const payerTxt = p => p === 'tenant' ? 'Najemca' : (p === 'landlord' ? 'Wynajmujący' : 'W czynszu');
+      const utilsSummary = UTILITIES.map(u => `${u.name}: <strong>${payerTxt(appState.payments.utilities[u.key])}</strong>`).join('; ');
+
+      const s3 = `
+        <p class="mb-1.5">1. Najemca zobowiązuje się płacić Wynajmującemu miesięczny czynsz najmu w wysokości <strong>${rentStr}</strong>.</p>
+        <p class="mb-1.5">2. ${admSentence}</p>
+        <p class="mb-1.5">3. Strony ustalają następujący podział kosztów mediów: ${utilsSummary}.</p>
+        <p class="mb-1.5">4. Czynsz oraz opłaty płatne są z góry do <strong>${escHtml(dueStr)}. dnia</strong> każdego miesiąca przelewem na rachunek bankowy Wynajmującego: ${ibanStr}.</p>
+        <p class="mb-1.5">5. Na zabezpieczenie roszczeń Wynajmującego Najemca wpłaca kaucję w wysokości <strong>${depStr}</strong>, podlegającą zwrotowi w terminie miesiąca od dnia opróżnienia Lokalu.</p>
+      `;
+
+      // § 4 Zasady
+      const petsTxt = appState.rules.pets
+        ? 'Wynajmujący wyraża zgodę na trzymanie w Lokalu zwierząt domowych pod warunkiem zachowania czystości i niezakłócania spokoju.'
+        : 'Trzymanie zwierząt w Lokalu wymaga uprzedniej pisemnej zgody Wynajmującego.';
+      const smokeTxt = appState.rules.smoking
+        ? 'Palenie wyrobów tytoniowych oraz e-papierosów dopuszczalne jest wyłącznie w miejscach wyznaczonych.'
+        : 'W Lokalu obowiązuje całkowity zakaz palenia wyrobów tytoniowych oraz e-papierosów.';
+      const subTxt = appState.rules.sublease
+        ? 'Najemca uprawniony jest do podnajmu Lokalu osobom trzecim.'
+        : 'Najemca nie może oddać Lokalu ani jego części w podnajem lub do bezpłatnego używania bez pisemnej zgody Wynajmującego.';
+      const maxOccTxt = appState.rules.maxOccupants
+        ? ` Maksymalna liczba osób mogących stale zamieszkiwać w Lokalu wynosi <strong>${escHtml(appState.rules.maxOccupants)}</strong>.`
+        : '';
+
+      const s4 = `
+        <p class="mb-1.5">1. Najemca zobowiązuje się używać Lokal z należytą starannością zgodnie z jego przeznaczeniem mieszkalnym.${maxOccTxt}</p>
+        <p class="mb-1.5">2. ${petsTxt} ${smokeTxt} ${subTxt}</p>
+        <p class="mb-1.5">3. Drobne nakłady połączone ze zwykłym używaniem Lokalu obciążają Najemcę zgodnie z art. 681 Kodeksu cywilnego.</p>
+      `;
+
+      // § 5 Wypowiedzenie
+      const noticeTxt = escHtml(appState.period.noticePeriod || '1 miesiąc');
+      const lList = [];
+      if (appState.period.reasons.l1) lList.push('zwłoki z zapłatą czynszu lub opłat za co najmniej trzy pełne okresy płatności pomimo pisemnego uprzedzenia i wyznaczenia dodatkowego miesięcznego terminu');
+      if (appState.period.reasons.l2) lList.push('używania Lokalu w sposób sprzeczny z umową, niszczenia go lub rażącego naruszania porządku domowego mimo upomnienia');
+      if (appState.period.reasons.l3) lList.push('podnajęcia lub oddania Lokalu osobie trzeciej bez pisemnej zgody Wynajmującego');
+
+      const tList = [];
+      if (appState.period.reasons.t1) tList.push('zmiany miejsca pracy lub nauki Najemcy na miejscowość oddaloną o ponad 50 km');
+      if (appState.period.reasons.t2) tList.push('wystąpienia istotnych wad Lokalu nieusuniętych przez Wynajmującego w wyznaczonym terminie');
+      if (appState.period.reasons.t3) tList.push('udokumentowanej utraty głównego źródła dochodu lub ciężkiej choroby Najemcy');
+
+      let s5 = `<p class="mb-1.5">1. Wypowiedzenie umowy wymaga formy pisemnej pod rygorem nieważności z zachowaniem <strong>${noticeTxt}</strong> okresu wypowiedzenia ze skutkiem na koniec miesiąca kalendarzowego.</p>`;
+      if (lList.length) s5 += `<p class="mb-1.5">2. Wynajmujący może wypowiedzieć umowę w szczególności w przypadku: ${lList.join('; ')}.</p>`;
+      if (tList.length) s5 += `<p class="mb-1.5">3. Najemca może wypowiedzieć umowę w szczególności w przypadku: ${tList.join('; ')}.</p>`;
+
+      // § 6 Postanowienia końcowe
+      const s6 = `
+        <p class="mb-1.5">1. Wszelkie zmiany umowy wymagają formy pisemnej pod rygorem nieważności.</p>
+        <p class="mb-1.5">2. W sprawach nieuregulowanych stosuje się przepisy Kodeksu cywilnego oraz ustawy o ochronie praw lokatorów.</p>
+        <p class="mb-1.5">3. Umowę sporządzono w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze Stron.${isBilingual ? ` W razie rozbieżności pomiędzy wersją polską a językiem obcym (${tr.name}), rozstrzygająca jest polska wersja językowa.` : ''}</p>
+      `;
+
+      // Załączniki dla najmu okazjonalnego
+      let occasionalAnnexes = '';
+      if (appState.contractType === 'occasional') {
+        occasionalAnnexes = `
+          <div class="page-break pt-8 mt-8 border-t-2 border-dashed border-slate-300">
+            <div class="text-right text-xs font-sans text-slate-500 mb-1">Załącznik nr 1 do Umowy najmu okazjonalnego</div>
+            <h3 class="text-center font-bold text-base uppercase mb-4">Oświadczenie Najemcy o wskazaniu lokalu zastępczego</h3>
+            <p class="mb-3">
+              Ja niżej podpisany/a ${fieldOrBlank(appState.tenants[0]?.name)}, legitymujący/a się dokumentem <strong>${escHtml(appState.tenants[0]?.idType || 'PESEL')}</strong>: ${fieldOrBlank(appState.tenants[0]?.idNumber, '....................')},
+              w wykonaniu obowiązku z art. 19a ust. 2 pkt 2 ustawy o ochronie praw lokatorów wskazuję, że w przypadku wykonania egzekucji obowiązku opróżnienia lokalu położonego przy ${fieldOrBlank(appState.local.address)}, będę mógł/mogła zamieszkać w lokalu położonym pod adresem:
+            </p>
+            <div class="my-4 p-3 border border-slate-300 bg-slate-50">
+              Adres lokalu zastępczego: ........................................................................................................................
+            </div>
+            <div class="mt-8 flex justify-end">
+              <div class="text-center w-64">
+                <div class="border-b border-slate-400 h-8"></div>
+                <span class="text-xs font-sans text-slate-500">Data i podpis Najemcy</span>
+              </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-slate-300 avoid-break">
+              <div class="text-right text-xs font-sans text-slate-500 mb-1">Załącznik nr 2 do Umowy najmu okazjonalnego</div>
+              <h3 class="text-center font-bold text-base uppercase mb-4">Oświadczenie właściciela lokalu zastępczego</h3>
+              <p class="mb-3">
+                Ja niżej podpisany/a ..............................................................................., zamieszkały/a ...............................................................................,
+                jako właściciel / osoba posiadająca tytuł prawny do lokalu położonego pod adresem: ....................................................................................................................,
+                <strong>wyrażam zgodę na zamieszkanie Pana/Pani ${fieldOrBlank(appState.tenants[0]?.name)}</strong> oraz osób z nim/nią zamieszkujących w tym lokalu w przypadku wykonania egzekucji obowiązku opróżnienia lokalu będącego przedmiotem umowy z dnia ${fmtDate(appState.signing.date)}.
+              </p>
+              <p class="text-xs font-sans text-slate-500 italic mb-6">(Podpis właściciela lokalu zastępczego wymaga poświadczenia notarialnego).</p>
+              <div class="flex justify-end">
+                <div class="text-center w-64">
+                  <div class="border-b border-slate-400 h-8"></div>
+                  <span class="text-xs font-sans text-slate-500">Data i poświadczony podpis właściciela</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Załącznik: Protokół zdawczo-odbiorczy
+      let protocolAnnex = '';
+      if (appState.rules.includeProtocol) {
+        const m = appState.rules.meters;
+        protocolAnnex = `
+          <div class="page-break pt-8 mt-8 border-t-2 border-dashed border-slate-300 avoid-break">
+            <div class="text-right text-xs font-sans text-slate-500 mb-1">Załącznik do Umowy najmu</div>
+            <h3 class="text-center font-bold text-base uppercase mb-4">Protokół zdawczo-odbiorczy lokalu</h3>
+            <p class="mb-2"><strong>Data przekazania lokalu:</strong> ${fmtDate(appState.period.startDate || appState.signing.date)}</p>
+            <p class="mb-2"><strong>Adres lokalu:</strong> ${fieldOrBlank(appState.local.address)}</p>
+            <p class="mb-3"><strong>Liczba przekazanych kompletów kluczy:</strong> ${appState.rules.keysCount ? `<strong>${escHtml(appState.rules.keysCount)} szt.</strong>` : '........ szt.'}</p>
+
+            <table class="w-full border-collapse border border-slate-300 text-xs font-sans my-4">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="border border-slate-300 p-2 text-left">Medium / Licznik</th>
+                  <th class="border border-slate-300 p-2 text-left">Numer licznika</th>
+                  <th class="border border-slate-300 p-2 text-left">Stan w dniu przekazania</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-slate-300 p-2 font-medium">Energia elektryczna (kWh)</td>
+                  <td class="border border-slate-300 p-2 text-slate-400">........................................</td>
+                  <td class="border border-slate-300 p-2">${m.electricity ? `<strong>${escHtml(m.electricity)} kWh</strong>` : '........................'}</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-300 p-2 font-medium">Woda zimna (m³)</td>
+                  <td class="border border-slate-300 p-2 text-slate-400">........................................</td>
+                  <td class="border border-slate-300 p-2">${m.coldWater ? `<strong>${escHtml(m.coldWater)} m³</strong>` : '........................'}</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-300 p-2 font-medium">Woda ciepła (m³)</td>
+                  <td class="border border-slate-300 p-2 text-slate-400">........................................</td>
+                  <td class="border border-slate-300 p-2">${m.hotWater ? `<strong>${escHtml(m.hotWater)} m³</strong>` : '........................'}</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-300 p-2 font-medium">Gaz (m³)</td>
+                  <td class="border border-slate-300 p-2 text-slate-400">........................................</td>
+                  <td class="border border-slate-300 p-2">${m.gas ? `<strong>${escHtml(m.gas)} m³</strong>` : '........................'}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="mb-6"><strong>Uwagi o stanie technicznym i wyposażeniu:</strong><br/>${appState.local.equipment ? escHtml(appState.local.equipment) : 'Lokal przekazany w stanie czystym, bez zastrzeżeń.'}</p>
+
+            <div class="mt-10 grid grid-cols-2 gap-10 font-sans text-xs text-center">
+              <div>
+                <div class="border-b border-slate-400 h-9 mb-1"></div>
+                <span class="font-semibold text-slate-700">Przekazujący (Wynajmujący)</span>
+              </div>
+              <div>
+                <div class="border-b border-slate-400 h-9 mb-1"></div>
+                <span class="font-semibold text-slate-700">Odbierający (Najemca)</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!isBilingual) {
+        container.innerHTML = `
+          <div class="text-center mb-6">
+            <h1 class="text-lg sm:text-xl font-bold tracking-wide text-slate-900">${titlePL}</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+              zawarta w dniu <strong>${fmtDate(appState.signing.date)}</strong> w miejscowości ${fieldOrBlank(appState.signing.city, '..........................')} pomiędzy:
+            </p>
+          </div>
+
+          <div class="mb-5">
+            ${landlordsHTML}
+            <p class="my-1.5 font-semibold">a</p>
+            ${tenantsHTML}
+            <p class="italic">zwanymi dalej łącznie „Stronami”.</p>
+          </div>
+
+          <div class="space-y-4">
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 1. Przedmiot najmu</h3>
+              ${s1}
+            </section>
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 2. Czas trwania umowy</h3>
+              ${s2}
+            </section>
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 3. Czynsz, opłaty eksploatacyjne i kaucja</h3>
+              ${s3}
+            </section>
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 4. Zasady korzystania z Lokalu</h3>
+              ${s4}
+            </section>
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 5. Wypowiedzenie umowy</h3>
+              ${s5}
+            </section>
+            <section>
+              <h3 class="font-bold text-sm uppercase tracking-wide mb-1">§ 6. Postanowienia końcowe</h3>
+              ${s6}
+            </section>
+          </div>
+
+          <div class="mt-12 pt-6 grid grid-cols-2 gap-10 font-sans text-xs text-center avoid-break">
+            <div>
+              <div class="border-b border-slate-400 h-10 mb-1.5"></div>
+              <span class="font-bold uppercase tracking-wider text-slate-700">Wynajmujący</span>
+            </div>
+            <div>
+              <div class="border-b border-slate-400 h-10 mb-1.5"></div>
+              <span class="font-bold uppercase tracking-wider text-slate-700">Najemca</span>
+            </div>
+          </div>
+
+          ${occasionalAnnexes}
+          ${protocolAnnex}
+        `;
+      } else {
+        const introForeign = tr.intro
+          .replace('{DATE}', `<strong>${fmtDate(appState.signing.date)}</strong>`)
+          .replace('{CITY}', fieldOrBlank(appState.signing.city, '....................'));
+        const p2Foreign = appState.period.durationType === 'fixed' ? tr.p2Fixed : tr.p2Indef;
+
+        container.innerHTML = `
+          <table class="w-full border-collapse border border-slate-300 text-[12px] leading-relaxed">
+            <thead>
+              <tr class="bg-slate-100 font-sans">
+                <th class="w-1/2 p-2.5 border border-slate-300 text-center font-bold">${titlePL}</th>
+                <th class="w-1/2 p-2.5 border border-slate-300 text-center font-bold">${titleForeign}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top">
+                  Zawarta w dniu <strong>${fmtDate(appState.signing.date)}</strong> w miejscowości ${fieldOrBlank(appState.signing.city, '....................')} pomiędzy:<br/><br/>
+                  ${landlordsHTML}
+                  <strong>a</strong><br/>
+                  ${tenantsHTML}
+                </td>
+                <td class="p-3 border border-slate-300 align-top">
+                  ${introForeign}<br/><br/>
+                  ${appState.landlords.map(l => `<p class="mb-1.5">${fieldOrBlank(l.name, '....................................')}, ${fieldOrBlank(l.address, '....................................')}, ${escHtml(l.idType)}: ${fieldOrBlank(l.idNumber, '...................')},</p>`).join('')}
+                  <p class="mb-3 italic">${tr.landlordLabel}</p>
+                  <strong>${tr.and}</strong><br/>
+                  ${appState.tenants.map(t => `<p class="mb-1.5">${fieldOrBlank(t.name, '....................................')}, ${fieldOrBlank(t.address, '....................................')}, ${escHtml(t.idType)}: ${fieldOrBlank(t.idNumber, '...................')},</p>`).join('')}
+                  <p class="italic">${tr.tenantLabel}</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 1. Przedmiot najmu</strong>${s1}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p1Title}</strong><p class="mt-1">${tr.p1Body}</p></td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 2. Czas trwania umowy</strong>${s2}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p2Title}</strong><p class="mt-1">${p2Foreign}</p></td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 3. Czynsz, opłaty i kaucja</strong>${s3}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p3Title}</strong><p class="mt-1">${tr.p3Body}</p></td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 4. Zasady korzystania</strong>${s4}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p4Title}</strong><p class="mt-1">${tr.p4Body}</p></td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 5. Wypowiedzenie umowy</strong>${s5}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p5Title}</strong><p class="mt-1">${tr.p5Body}</p></td>
+              </tr>
+              <tr>
+                <td class="p-3 border border-slate-300 align-top"><strong>§ 6. Postanowienia końcowe</strong>${s6}</td>
+                <td class="p-3 border border-slate-300 align-top"><strong>${tr.p6Title}</strong><p class="mt-1">${tr.p6Body}</p></td>
+              </tr>
+              <tr class="font-sans">
+                <td class="p-4 border border-slate-300 text-center">
+                  <div class="h-9 border-b border-slate-400 mb-1"></div>
+                  <span class="text-[11px] font-semibold">Wynajmujący / ${tr.sigL}</span>
+                </td>
+                <td class="p-4 border border-slate-300 text-center">
+                  <div class="h-9 border-b border-slate-400 mb-1"></div>
+                  <span class="text-[11px] font-semibold">Najemca / ${tr.sigT}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${occasionalAnnexes}
+          ${protocolAnnex}
+        `;
+      }
+    }
+
+    // Wypełnienie przykładowymi danymi (do szybkiego przetestowania dokumentu)
+    function fillSampleData() {
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      const endISO = new Date(nextYear.getTime() - nextYear.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+
+      appState.landlords = [
+        {
+          name: 'Marek Zieliński',
+          address: 'ul. Katowicka 44/12, 43-100 Tychy',
+          idType: 'PESEL',
+          idNumber: '82041509871',
+          email: 'marek.zielinski@example.pl',
+          phone: '+48 502 110 220'
+        }
+      ];
+      appState.tenants = [
+        {
+          name: 'Karolina Mazur',
+          address: 'ul. Mikołowska 18/4, 40-067 Katowice',
+          idType: 'PESEL',
+          idNumber: '95082104328',
+          email: 'k.mazur@example.pl',
+          phone: '+48 608 330 440'
+        }
+      ];
+      appState.local = {
+        address: 'ul. Edukacji 21 m. 14, 43-100 Tychy',
+        area: '49.5',
+        rooms: '2',
+        roomDesc: 'Pokój nr 1 o pow. 16 m² z balkonem + dostęp do kuchni i łazienki',
+        kw: 'KA1T/00067891/4',
+        court: 'Sąd Rejonowy w Tychach, V Wydział Ksiąg Wieczystych',
+        equipment: 'zabudowa kuchenna z płytą indukcyjną i zmywarką Bosch, lodówka Samsung, pralka Electrolux, sofa narożna, łóżko 160x200 z materacem, szafa wnękowa'
+      };
+      appState.period.startDate = todayISO();
+      appState.period.endDate = endISO;
+      appState.payments.rent = '2600';
+      appState.payments.deposit = '3000';
+      appState.payments.adminPayer = 'tenant';
+      appState.payments.adminFee = '580';
+      appState.payments.dueDay = '10';
+      appState.payments.iban = 'PL 48 1020 2528 0000 0102 0345 6789';
+      appState.rules.maxOccupants = '2';
+      appState.rules.keysCount = '2';
+      appState.rules.meters = {
+        electricity: '11 420',
+        coldWater: '64,2',
+        hotWater: '28,9',
+        gas: '410,5'
+      };
+      appState.signing.city = 'Tychy';
+      appState.signing.date = todayISO();
+
+      persistState();
+      syncAllInputs();
+      renderLiveDocument();
+      showToast('Wypełniono przykładowymi danymi');
+    }
+
+    // Kopiowanie czystego tekstu umowy
+    function copyPlainDocument() {
+      const text = document.getElementById('live-a4-document').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Treść dokumentu skopiowana do schowka');
+      } catch (e) {
+        showToast('Nie udało się skopiować');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Reset formularza
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = createInitialState();
+      syncAllInputs();
+      goToStep(1);
+      renderLiveDocument();
+      closeResetModal();
+      showToast('Wyczyszczono wszystkie dane');
+    }
+
+    // Toast
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllInputs();
+      goToStep(appState.step || 1);
+      renderLiveDocument();
+    });
+  </script>
+</body>
+</html>
